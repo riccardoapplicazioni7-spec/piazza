@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>La piazza dello scambio e del dono</title>
+<meta name="claude:search" content="Bozza cliccabile di un sito per una comunità locale di scambio e dono di semi e piante, libri e oggetti. Si sfogliano e pubblicano annunci, si vedono gli eventi, si lasciano consigli, si vota nei sondaggi, si propongono corsi, si consulta il riepilogo delle proprie attività e si stampa un cartello con QR code. Grafica illustrata su sfondo crema con verde, rosso, giallo e blu, simile a una bacheca di quartiere o a un mercatino del baratto online.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fbf7ec,#14231a);--card:light-dark(#ffffff,#1d3125);--ink:light-dark(#173a24,#eef3e6);--soft:light-dark(#4d6455,#b5c6b8);
+--green:light-dark(#2e9e4f,#5cc97a);--deep:light-dark(#14532d,#0e2416);--line:light-dark(#e4dcc6,#2d4636);
+--semi:light-dark(#2e9e4f,#5cc97a);--libri:light-dark(#2f6fb5,#7fb2ef);--ogg:light-dark(#d2412f,#ff8a78);--sun:#f2c230}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(28px,4vw,38px)}h3{font-size:22px}
+p{margin:0 0 .8em}a{color:var(--green)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header{background:var(--deep);color:#fff}
+.top{display:flex;align-items:center;gap:14px;padding:12px 0;flex-wrap:wrap}
+.top img{width:56px;height:56px;border-radius:50%;background:#fff}
+.top b{font:700 22px/1 "Barlow Condensed",sans-serif;flex:1}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:10px}
+nav a{flex:none;color:#d8ecd9;text-decoration:none;padding:10px 14px;border-radius:999px;font-weight:600;min-height:44px;display:flex;align-items:center}
+nav a.on{background:var(--sun);color:#173a24}
+button,.btn{font:600 16px Barlow,sans-serif;min-height:44px;padding:0 18px;border-radius:12px;border:0;background:var(--green);color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button.sun{background:var(--sun);color:#173a24}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+input,select,textarea{font:16px Barlow,sans-serif;width:100%;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:44px}
+label{display:block;font-weight:600;margin:10px 0 4px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}.chk input{width:22px;min-height:22px;margin-top:2px;flex:none}
+section.view{display:none;padding:28px 0 48px}section.view.on{display:block}
+.hero{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:center;background:var(--green);color:#fff;border-radius:24px;padding:28px;margin-bottom:28px}
+.hero p{font-size:18px}
+.co2{background:#fff;color:#173a24;border-radius:20px;padding:22px;text-align:center}
+.co2 .n{font:700 clamp(44px,7vw,64px)/1 "Barlow Condensed",sans-serif;color:var(--deep)}
+.co2 .row{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;margin-top:10px;font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:6px}
+.tag{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;color:#fff;margin-right:4px}
+.t-semi{background:var(--semi)}.t-libri{background:var(--libri)}.t-ogg{background:var(--ogg)}
+.tipo{background:var(--sun);color:#173a24}
+.meta{color:var(--soft);font-size:14px}
+.ill{height:110px;border-radius:12px;display:grid;place-items:center}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin:14px 0 18px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;margin-bottom:32px}
+.band{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:20px}
+.ev{display:grid;grid-template-columns:84px minmax(0,1fr);gap:14px;align-items:center}
+.date{background:var(--deep);color:#fff;border-radius:14px;text-align:center;padding:8px 0;font-family:"Barlow Condensed",sans-serif}
+.date b{display:block;font-size:34px;line-height:1}
+.bar{height:34px;background:var(--line);border-radius:10px;overflow:hidden;margin:6px 0 10px;position:relative}
+.bar i{display:block;height:100%;background:var(--green)}
+.bar span{position:absolute;left:12px;top:5px;font-weight:600}
+.opt{display:flex;gap:10px;align-items:center;margin:8px 0;font-weight:500}
+.opt input{width:22px;min-height:22px}
+.note{font-size:13px;color:var(--soft)}
+.modal{position:fixed;inset:0;background:#0008;display:none;place-items:center;padding:16px;z-index:9}
+.modal.on{display:grid}
+.modal .box{background:var(--bg);border-radius:20px;padding:22px;max-width:520px;width:100%;max-height:90vh;overflow:auto}
+.ok{background:light-dark(#e3f4e7,#20402b);border-radius:12px;padding:12px;margin-top:12px;display:none}
+.poster{background:#fff;color:#173a24;max-width:620px;margin:0 auto;border:6px solid #2e9e4f;border-radius:24px;padding:28px;text-align:center}
+.poster img{width:170px}
+.poster h2{font-size:42px;color:#14532d}
+#qr{display:inline-block;padding:12px;background:#fff;margin:10px 0}
+.soc{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:12px;font-weight:600;text-decoration:none;color:#fff}
+.wa{background:#1f8f4e}.ig{background:#c13584}
+.links{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.small{font-size:14px;min-height:40px;padding:0 12px}
+.st{font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px}
+.st-c{background:light-dark(#e3f4e7,#20402b);color:var(--ink)}.st-a{background:var(--sun);color:#173a24}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 22px}
+.kpi div{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px}
+.kpi b{display:block;font:700 40px/1 "Barlow Condensed",sans-serif;color:var(--green)}
+.priv h2{font-size:26px;margin-top:22px}.priv{max-width:800px}
+pre.mail{white-space:pre-wrap;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:12px;font:14px/1.5 Barlow,sans-serif;max-height:220px;overflow:auto}
+footer{background:var(--deep);color:#d8ecd9;padding:28px 0;font-size:15px}
+footer .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
+footer h3{color:#fff}
+@media(max-width:760px){.hero,.split{grid-template-columns:minmax(0,1fr)}.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}}
+@media print{header,footer,.noprint{display:none!important}section.view{display:none!important}#qrpage{display:block!important;padding:0}.poster{border-width:4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div class="top"><img src="logo.jpg" alt="Logo La piazza dello scambio e del dono"><b>La piazza dello scambio e del dono · Moncalieri</b><div class="links"><a class="soc wa small" href="https://whatsapp.com/channel/0029VbDnupZ2v1IlqPLKFo0j" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.1z"/></svg><span>Canale WhatsApp</span></a><a class="soc ig small" href="https://www.instagram.com/il_dono_condiviso_moncalieri/" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff"/></svg><span>Instagram</span></a><button class="sun" data-go="iscriviti">Iscriviti</button></div></div>
+  <nav id="nav">
+   <a href="#bacheca">Bacheca</a><a href="#eventi">Eventi</a><a href="#consigli">Consigli</a><a href="#sondaggi">Sondaggi</a><a href="#corsi">Corsi</a><a href="#mie">Le mie attività</a><a href="#qr">Cartello QR</a><a href="#iscriviti">Iscriviti</a><a href="#privacy">Privacy</a>
+  </nav>
+ </div>
+</header>
+
+<main class="wrap">
+<p class="note" style="margin-top:12px">Bozza dimostrativa: annunci, persone e numeri sono di esempio e niente viene inviato davvero.</p>
+
+<section class="view" id="bachecapage">
+ <div class="hero">
+  <div>
+   <h1>Semi, libri e oggetti passano di mano, non in discarica</h1>
+   <p>Regala, scambia o cerca quello che ti serve a Moncalieri. Ci si incontra in luoghi sicuri o al prossimo evento della Piazza.</p>
+   <button class="sun" id="newAd">Pubblica un annuncio</button>
+  </div>
+  <div class="co2">
+   <div class="meta">Insieme abbiamo evitato circa</div>
+   <div class="n"><span id="co2n">0</span> kg di CO2</div>
+   <div class="meta">scambiando <b id="totn">0</b> oggetti</div>
+   <div class="row" id="co2row"></div>
+   <div class="note" style="margin-top:8px">Stima indicativa con valori medi di esempio per tipo di oggetto, da verificare.</div>
+  </div>
+ </div>
+
+ <div class="split">
+  <div class="band" id="nextEv"></div>
+  <div class="band"><h3>Segui la Piazza</h3><p>Novità, date degli eventi e scambi più belli: iscriviti al canale WhatsApp e segui il profilo Instagram.</p><div class="links"><a class="soc wa" href="https://whatsapp.com/channel/0029VbDnupZ2v1IlqPLKFo0j" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.2-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.1.1.6-.1 1.1z"/></svg><span>Canale WhatsApp</span></a><a class="soc ig" href="https://www.instagram.com/il_dono_condiviso_moncalieri/" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="#fff" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#fff"/></svg><span>@il_dono_condiviso_moncalieri</span></a></div></div>
+ </div>
+
+ <h2>Bacheca degli annunci</h2>
+ <div class="filters">
+  <input id="q" placeholder="Cerca: pomodori, Calvino, lampada…" aria-label="Cerca">
+  <select id="fTema" aria-label="Tema"><option value="">Tutti i temi</option><option value="semi">Semi e piante</option><option value="libri">Libri</option><option value="ogg">Oggettistica</option></select>
+  <select id="fTipo" aria-label="Tipo"><option value="">Tutti i tipi</option><option>Regalo</option><option>Scambio</option><option>Cerco</option></select>
+  <select id="fZona" aria-label="Zona"></select>
+ </div>
+ <div class="grid" id="ads"></div>
+</section>
+
+<section class="view" id="eventipage">
+ <h1>Eventi della Piazza</h1>
+ <p>Gli eventi li pubblica La Piazza dello scambio e del dono. Puoi prenotare un oggetto della bacheca e ritirarlo all'evento.</p>
+ <div class="grid" id="evList"></div>
+</section>
+
+<section class="view" id="consiglipage">
+ <h1>Scrivici un consiglio</h1>
+ <div class="split">
+  <form class="band" id="fCons">
+   <p>Idee per gli eventi, luoghi, temi nuovi, qualcosa che non funziona. Li legge solo La Piazza dello scambio e del dono, che risponde qui sotto ai consigli più utili.</p>
+   <label for="cArg">Argomento</label>
+   <select id="cArg"><option>Eventi</option><option>Luoghi di scambio</option><option>Nuovi temi</option><option>La pagina</option><option>Altro</option></select>
+   <label for="cTxt">Il tuo consiglio</label>
+   <textarea id="cTxt" rows="5" required></textarea>
+   <p style="margin-top:12px"><button>Invia alla Piazza</button></p>
+   
+  </form>
+  <div>
+   <h2>Consigli con risposta</h2>
+   <div id="consList" style="display:grid;gap:12px"></div>
+  </div>
+ </div>
+</section>
+
+<section class="view" id="sondaggipage">
+ <h1>Sondaggi della community</h1>
+ <p>Votano gli iscritti, un voto a testa. I risultati si vedono dopo aver votato.</p>
+ <div class="grid" id="polls" style="grid-template-columns:repeat(auto-fill,minmax(320px,1fr))"></div>
+</section>
+
+<section class="view" id="corsipage">
+ <h1>Quali corsi vorresti?</h1>
+ <p>Proponi un corso o vota quelli che ti interessano. Ci aiuta a capire se organizzarli e quali fare per primi.</p>
+ <div class="split">
+  <div>
+   <h2>Richieste della community</h2>
+   <div id="corsiList" style="display:grid;gap:12px"></div>
+  </div>
+  <form class="band" id="fCorso">
+   <h3>Proponi un corso</h3>
+   <label for="kT">Che corso vorresti?</label><input id="kT" required placeholder="Es. come fare l'orto sul balcone">
+   <label for="kTema">Tema</label><select id="kTema"><option value="semi">Semi e piante</option><option value="libri">Libri</option><option value="ogg">Oggettistica e riparazioni</option><option value="altro">Altro</option></select>
+   <label for="kQ">Quando ti andrebbe bene?</label><select id="kQ"><option>Sabato mattina</option><option>Sabato pomeriggio</option><option>Domenica</option><option>Sera in settimana</option></select>
+   <label for="kD">Due righe in più (facoltativo)</label><textarea id="kD" rows="3"></textarea>
+   <label class="chk"><input type="checkbox" id="kInse"> Potrei insegnarlo io o conosco chi può farlo</label>
+   <p style="margin-top:12px"><button>Invia la proposta</button></p>
+   <p class="note">La proposta arriva a lapiazzadelloscambioedeldono@gmail.com; La Piazza la aggiunge all'elenco.</p>
+  </form>
+ </div>
+</section>
+
+<section class="view" id="miepage">
+ <h1>Le mie attività</h1>
+ <p>Il riepilogo di quello che hai pubblicato e di quello che hai chiesto, in corso e concluso. Quando uno scambio è fatto, segnalo come concluso: la bacheca resta in ordine e il contatore della CO2 cresce.</p>
+ <p class="note">Esempio con dati di prova. Nella versione vera il riepilogo arriva anche per email, in automatico.</p>
+ <div class="kpi" id="kpis"></div>
+ <p class="links"><button id="sumBtn">Mandami il riepilogo per email</button><button class="ghost" id="seeBtn">Voglio vedere tutti i miei dati</button><button class="ghost" id="delBtn">Cancella iscrizione e dati</button></p>
+ <div class="split">
+  <div><h2>Ho pubblicato</h2><div id="minePub" style="display:grid;gap:12px"></div></div>
+  <div><h2>Ho chiesto</h2><div id="mineRic" style="display:grid;gap:12px"></div></div>
+ </div>
+</section>
+
+<section class="view" id="privacypage">
+ <div class="priv">
+ <h1>Informativa sul trattamento dei dati personali</h1>
+ <p class="meta">Ai sensi dell'articolo 13 del Regolamento (UE) 2016/679 (GDPR) · Ultimo aggiornamento: ____ 2027</p>
+ <div class="band noprint" style="margin:14px 0"><b>Da completare prima della pubblicazione:</b> servizio che ospiterà la pagina e data di aggiornamento. Consigliamo una verifica da parte di una persona esperta di privacy.</div>
+ <h2>1. Chi siamo e chi è responsabile dei dati</h2>
+ <p>La Piazza dello scambio e del dono è un gruppo informale di cittadine e cittadini di Moncalieri che organizza scambi e doni di semi e piante, libri, oggetti e abbigliamento. Non è un'associazione e non ha scopo di lucro.</p>
+ <p>Titolare del trattamento è <b>Tonino Follo</b>, che agisce per conto del gruppo. Per ogni richiesta sui tuoi dati scrivi a <b>lapiazzadelloscambioedeldono@gmail.com</b>.</p>
+ <h2>2. Quali dati raccogliamo</h2>
+ <ul><li><b>All'iscrizione:</b> nome, cognome, numero di telefono, indirizzo email, zona di Moncalieri.</li>
+ <li><b>Negli annunci:</b> titolo, descrizione, foto, tema, tipo di annuncio e zona.</li>
+ <li><b>Nelle tue attività:</b> annunci pubblicati, richieste di contatto, scambi conclusi, voti nei sondaggi e proposte di corsi.</li>
+ <li><b>Nei messaggi che ci mandi:</b> consigli, segnalazioni e proposte, con il tuo indirizzo email.</li></ul>
+ <p>Non chiediamo dati sulla salute, sulle opinioni o altri dati particolari. Ti chiediamo di non scriverli negli annunci e di non pubblicare foto in cui si riconoscono persone.</p>
+ <h2>3. Perché li usiamo</h2>
+ <ul><li>Approvare la tua iscrizione e verificare che tu faccia parte della comunità.</li>
+ <li>Mettere in contatto chi offre e chi cerca, per permettere gli scambi.</li>
+ <li>Mandarti il riepilogo delle tue attività e le comunicazioni sugli eventi.</li>
+ <li>Gestire segnalazioni e tenere la Piazza sicura.</li>
+ <li>Calcolare statistiche anonime, come il contatore degli oggetti scambiati e della CO2 risparmiata.</li></ul>
+ <h2>4. Su quale base</h2>
+ <p>Trattiamo i dati con il tuo <b>consenso</b>, che dai al momento dell'iscrizione (art. 6.1.a GDPR), e per fare ciò che ci chiedi, cioè metterti in contatto con altri iscritti (art. 6.1.b). Le segnalazioni le gestiamo per il legittimo interesse a proteggere la comunità (art. 6.1.f). Puoi revocare il consenso in ogni momento: i trattamenti fatti prima restano validi.</p>
+ <h2>5. Chi vede i tuoi dati</h2>
+ <ul><li><b>Le persone de La Piazza dello scambio e del dono</b> incaricate di gestire iscrizioni e segnalazioni vedono tutti i dati dell'iscrizione.</li>
+ <li><b>Gli altri iscritti</b> vedono solo il tuo nome e la tua zona. Il tuo numero di telefono lo vede solo la persona con cui scambi, e solo se accettate entrambi.</li>
+ <li><b>Fornitori tecnici:</b> Google (per la casella email Gmail) e il servizio che ospita la pagina (____________). Trattano i dati solo per farci funzionare e possono conservarli anche fuori dall'Unione europea, con le garanzie previste dal GDPR.</li></ul>
+ <p>Non vendiamo, non cediamo e non usiamo i tuoi dati per pubblicità.</p>
+ <h2>6. Per quanto tempo li teniamo: decidi tu</h2>
+ <p>I tuoi dati restano solo finché lo vuoi tu.</p>
+ <ul><li>Puoi <b>cancellare un annuncio o una richiesta</b> in qualsiasi momento dalla scheda Le mie attività.</li>
+ <li>Puoi <b>cancellare l'iscrizione e tutti i tuoi dati</b> quando vuoi, con il pulsante in Le mie attività o scrivendoci. Li eliminiamo senza ritardo, e comunque entro 30 giorni, compresi annunci, richieste e messaggi. Non teniamo copie.</li>
+ <li>Puoi <b>vedere tutti i dati</b> che abbiamo su di te quando vuoi: te li mandiamo per email.</li>
+ <li>Se una segnalazione riguarda la sicurezza di qualcuno, la teniamo solo per il tempo strettamente necessario a gestirla e te lo diciamo.</li></ul>
+ <h2>7. I tuoi diritti</h2>
+ <p>Puoi chiedere in ogni momento di vedere i tuoi dati, correggerli, cancellarli, limitarne l'uso, riceverli in un formato leggibile, opporti al loro uso e revocare il consenso (articoli 15-22 GDPR). Scrivi a lapiazzadelloscambioedeldono@gmail.com: rispondiamo entro 30 giorni. Se pensi che i tuoi dati siano trattati in modo scorretto puoi rivolgerti al <a href="https://www.garanteprivacy.it" target="_blank" rel="noopener">Garante per la protezione dei dati personali</a>.</p>
+ <h2>8. Età</h2>
+ <p>L'iscrizione è riservata ai maggiorenni. Chi ha meno di 18 anni può partecipare attraverso un genitore iscritto.</p>
+ <h2>9. Cookie e servizi esterni</h2>
+ <p>La pagina non usa cookie di profilazione né strumenti di statistica. Per mostrare i caratteri e il QR code il tuo browser scarica file da Google Fonts e da Cloudflare (cdnjs), che ricevono il tuo indirizzo IP. I pulsanti di WhatsApp e Instagram portano a servizi di Meta, che hanno le proprie regole sulla privacy.</p>
+ <h2>10. Modifiche</h2>
+ <p>Se cambiamo questa informativa lo scriviamo qui, con la data di aggiornamento, e lo annunciamo sul canale WhatsApp.</p>
+ </div>
+</section>
+
+<section class="view" id="qrpage">
+ <div class="noprint band" style="margin-bottom:20px">
+  <h2>Cartello da esporre agli eventi</h2>
+  <p>Il QR porta alla pagina di iscrizione. L'indirizzo è provvisorio finché la pagina non sarà online: cambialo qui e il QR si aggiorna.</p>
+  <label for="qrUrl">Indirizzo della pagina</label>
+  <input id="qrUrl" value="https://lapiazzadelloscambio.it/iscriviti">
+  <label for="qrTxt">Frase sul cartello</label>
+  <input id="qrTxt" value="Continua a scambiare anche dopo l'evento">
+  <p class="note" style="margin-top:8px">Per stamparlo: apri la pagina nel browser e usa Stampa, oppure fai uno screenshot del cartello.</p>
+ </div>
+ <div class="poster">
+  <img src="logo.jpg" alt="Logo La piazza dello scambio e del dono">
+  <h2 id="pTxt">Continua a scambiare anche dopo l'evento</h2>
+  <p style="font-size:19px">Inquadra il codice e iscriviti alla bacheca di semi, libri e oggetti di Moncalieri.</p>
+  <div id="qr"></div>
+  <p style="font-weight:600" id="pUrl"></p>
+  <p class="note" style="color:#4d6455">Scambi sicuri, in luoghi pubblici · Le iscrizioni sono approvate da La Piazza dello scambio e del dono</p>
+ </div>
+</section>
+
+<section class="view" id="iscrivitipage">
+ <div class="split">
+  <form class="band" id="fIsc">
+   <h1>Iscriviti alla Piazza</h1>
+   <p>Guardare la bacheca è libero. Per pubblicare annunci, votare e scrivere consigli serve l'iscrizione, che La Piazza dello scambio e del dono approva una per una.</p>
+   <div class="split" style="margin:0;gap:12px">
+    <div><label for="iNome">Nome</label><input id="iNome" required autocomplete="given-name"></div>
+    <div><label for="iCog">Cognome</label><input id="iCog" required autocomplete="family-name"></div>
+    <div><label for="iTel">Telefono</label><input id="iTel" type="tel" required autocomplete="tel"></div>
+    <div><label for="iMail">Email</label><input id="iMail" type="email" required autocomplete="email"></div>
+   </div>
+   <label for="iZona">Zona</label><select id="iZona" required></select>
+   <label class="chk"><input type="checkbox" id="iPatto" required> Accetto il Patto della Piazza: niente vendita, niente oggetti pericolosi, rispetto reciproco.</label>
+   <label class="chk"><input type="checkbox" id="iPriv" required> Ho letto l'<a href="#privacy">informativa privacy</a>. I miei dati li vede solo La Piazza dello scambio e del dono; negli annunci compaiono solo nome e zona.</label>
+   <p style="margin-top:14px"><button>Invia la richiesta</button></p>
+   <p class="note">La richiesta arriva a lapiazzadelloscambioedeldono@gmail.com. Ti scriviamo quando è approvata.</p>
+  </form>
+  <div>
+   <div class="band" style="margin-bottom:16px">
+    <h3>Il Patto della Piazza</h3>
+    <ul><li>Si regala e si scambia, non si vende.</li><li>Ci si incontra in luoghi pubblici, di giorno, o all'evento.</li><li>Niente farmaci, alimenti aperti, animali, armi, piante invasive.</li><li>Se qualcosa non va, si segnala alla Piazza.</li></ul>
+   </div>
+   <div class="band">
+    <h3>Informativa privacy, in breve</h3>
+    <p>Chiediamo nome, cognome, telefono, email e zona solo per organizzare gli scambi. Li vede solo La Piazza dello scambio e del dono; agli altri iscritti mostriamo nome e zona. Puoi vederli o cancellarli quando vuoi, da Le mie attività.</p>
+    <p><a href="#privacy">Leggi l'informativa completa</a></p>
+   </div>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="wrap cols">
+  <div><h3>La piazza dello scambio e del dono</h3><p>Gruppo informale di Moncalieri. Eventi di scambio di semi e piante, libri e oggetti.</p></div>
+  <div><h3>Seguici</h3><p><a style="color:#fff" href="https://whatsapp.com/channel/0029VbDnupZ2v1IlqPLKFo0j" target="_blank" rel="noopener">Canale WhatsApp</a><br><a style="color:#fff" href="https://www.instagram.com/il_dono_condiviso_moncalieri/" target="_blank" rel="noopener">Instagram @il_dono_condiviso_moncalieri</a></p></div><div><h3>Scrivici</h3><p>lapiazzadelloscambioedeldono@gmail.com<br><a style="color:#fff" href="#privacy">Informativa privacy</a></p></div>
+  <div><h3>Punti di scambio consigliati</h3><p>Luoghi pubblici e frequentati, da definire con la comunità.</p></div>
+ </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="mbox"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ZONE=['Borgo Navile','Borgo San Pietro','Borgo Mercato','Borgo Aie','Testona','Revigliasco','Santa Maria','Tagliaferro','Barauda','Moriondo','Palera'];
+const TEMI={semi:'Semi e piante',libri:'Libri',ogg:'Oggettistica'};
+const CO2={semi:0.5,libri:1.2,ogg:6}; // kg medi di esempio per oggetto, da verificare
+const SCAMBI={semi:520,libri:610,ogg:230}; // conteggi di esempio
+const ICON={
+ semi:'<svg viewBox="0 0 64 64" width="64"><path d="M32 58V30" stroke="#2e9e4f" stroke-width="4"/><path d="M32 34c-14 0-20-10-20-20 12 0 20 6 20 20zM32 30c0-14 8-22 22-22 0 14-8 22-22 22z" fill="#5cc97a"/><rect x="18" y="50" width="28" height="10" rx="3" fill="#c97a3a"/></svg>',
+ libri:'<svg viewBox="0 0 64 64" width="64"><rect x="10" y="14" width="12" height="40" rx="2" fill="#2f6fb5"/><rect x="24" y="10" width="12" height="44" rx="2" fill="#d2412f"/><rect x="38" y="18" width="12" height="36" rx="2" fill="#f2c230" transform="rotate(8 44 36)"/></svg>',
+ ogg:'<svg viewBox="0 0 64 64" width="64"><path d="M20 10h24l8 22H12z" fill="#f2c230"/><path d="M32 32v12" stroke="#173a24" stroke-width="4"/><ellipse cx="32" cy="50" rx="12" ry="8" fill="#d2412f"/></svg>'};
+const BG={semi:'#e3f4e7',libri:'#e2ecf8',ogg:'#fbe4df'};
+let ads=[
+ {t:'Semi di pomodoro cuore di bue',tema:'semi',tipo:'Regalo',z:'Testona',n:'Graziella',d:'Raccolti quest\'estate, 3 bustine.',v:1},
+ {t:'Talee di gerani rossi',tema:'semi',tipo:'Scambio',z:'Borgo San Pietro',n:'Paolo',d:'Offro talee, cerco piantine aromatiche.',v:1},
+ {t:'Cerco semi di fagiolo di Spagna',tema:'semi',tipo:'Cerco',z:'Revigliasco',n:'Anna',d:'Per l\'orto di primavera.',v:0},
+ {t:'Romanzi di Italo Calvino, 4 volumi',tema:'libri',tipo:'Regalo',z:'Borgo Navile',n:'Marco',d:'Buone condizioni. Ritiro all\'evento.',v:1},
+ {t:'Libri per bambini 3-6 anni',tema:'libri',tipo:'Scambio',z:'Santa Maria',n:'Elisa',d:'Una decina di albi, cerco libri 7-9 anni.',v:1},
+ {t:'Cerco guida ai funghi del Piemonte',tema:'libri',tipo:'Cerco',z:'Moriondo',n:'Franco',d:'Anche usata.',v:0},
+ {t:'Lampada da comodino gialla',tema:'ogg',tipo:'Regalo',z:'Borgo Mercato',n:'Luca',d:'Funzionante, lampadina inclusa.',v:1},
+ {t:'Teiera in ceramica',tema:'ogg',tipo:'Scambio',z:'Borgo Aie',n:'Rita',d:'Cerco vasi di terracotta.',v:0},
+ {t:'Stivali di gomma verdi n. 38',tema:'ogg',tipo:'Regalo',z:'Tagliaferro',n:'Sara',d:'Usati poco.',v:1}];
+const EV=[
+ {g:'13',m:'mar 2027',t:'Piazza dei semi',te:['semi'],lab:'Semi e piante',next:1},
+ {g:'10',m:'apr 2027',t:'Piazza di oggettistica e abbigliamento',te:['ogg'],lab:'Oggettistica e abbigliamento'},
+ {g:'8',m:'mag 2027',t:'Piazza dei libri',te:['libri'],lab:'Libri'},
+ {g:'18',m:'set 2027',t:'Piazza di oggettistica e abbigliamento',te:['ogg'],lab:'Oggettistica e abbigliamento'}];
+const CONS=[
+ {a:'Eventi',q:'Si potrebbe fare un evento anche di domenica pomeriggio?',r:'Buona idea, lo chiediamo a tutti nel sondaggio.'},
+ {a:'Nuovi temi',q:'Vestiti per bambini come quarto tema?',r:'Ne parliamo al prossimo incontro organizzativo.'}];
+let corsi=[
+ {t:'Come conservare e riprodurre i semi',tema:'semi',q:'Sabato mattina',n:23,ins:1,me:0},
+ {t:'Riparare piccoli elettrodomestici',tema:'ogg',q:'Sabato pomeriggio',n:17,ins:0,me:0},
+ {t:'Orto sul balcone per principianti',tema:'semi',q:'Domenica',n:14,ins:1,me:0},
+ {t:'Rilegatura e restauro di libri',tema:'libri',q:'Sera in settimana',n:8,ins:0,me:0},
+ {t:'Cucito: aggiustare i vestiti',tema:'altro',q:'Sabato mattina',n:12,ins:0,me:0}];
+const TEMIC={...TEMI,ogg:'Oggettistica e riparazioni',altro:'Altro'};
+let polls=[
+ {q:'Che tema vorreste per il prossimo evento speciale?',o:['Vestiti per bambini','Attrezzi da giardino','Giochi e giocattoli'],v:[14,9,21],me:null},
+ {q:'Quando preferite gli eventi?',o:['Sabato mattina','Sabato pomeriggio','Domenica pomeriggio'],v:[18,11,15],me:null}];
+const opts=(arr,first)=>(first?`<option value="">${first}</option>`:'')+arr.map(x=>`<option>${esc(x)}</option>`).join('');
+$('fZona').innerHTML=opts(ZONE,'Tutte le zone');$('iZona').innerHTML=opts(ZONE,'Scegli la tua zona');
+
+function co2(){
+ const tot=Object.values(SCAMBI).reduce((a,b)=>a+b,0);
+ const kg=Object.keys(SCAMBI).reduce((a,k)=>a+SCAMBI[k]*CO2[k],0);
+ $('totn').textContent=tot.toLocaleString('it-IT');$('co2n').textContent=Math.round(kg).toLocaleString('it-IT');
+ $('co2row').innerHTML=Object.keys(TEMI).map(k=>`<span><i class="dot t-${k}"></i>${SCAMBI[k]} ${esc(TEMI[k].toLowerCase())}</span>`).join('');
+}
+function renderAds(){
+ const q=$('q').value.toLowerCase(),te=$('fTema').value,ti=$('fTipo').value,z=$('fZona').value;
+ const list=ads.filter(a=>(!q||(a.t+' '+a.d).toLowerCase().includes(q))&&(!te||a.tema===te)&&(!ti||a.tipo===ti)&&(!z||a.z===z));
+ $('ads').innerHTML=list.length?list.map(a=>`<div class="card">
+  <div class="ill" style="background:${BG[a.tema]}">${ICON[a.tema]}</div>
+  <div><span class="tag t-${a.tema}">${TEMI[a.tema]}</span><span class="tag tipo">${esc(a.tipo)}</span></div>
+  <h3>${esc(a.t)}</h3><p style="margin:0">${esc(a.d)}</p>
+  <div class="meta">${esc(a.n)}${a.v?' · utente verificato':''} · ${esc(a.z)}</div>
+  <div class="links"><button data-contact="${ads.indexOf(a)}">Contatta</button><a class="soc wa small" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Sulla Piazza dello scambio e del dono: '+a.t+' ('+a.tipo+', '+a.z+')')}">Condividi</a><button class="ghost small" data-report="${ads.indexOf(a)}">Segnala</button></div></div>`).join(''):'<p>Nessun annuncio con questi filtri.</p>';
+}
+function renderEv(){
+ const n=EV.find(e=>e.next);
+ $('nextEv').innerHTML=`<h3>Prossimo evento</h3><div class="ev"><div class="date"><b>${n.g}</b>${n.m}</div><div><b>${esc(n.t)}</b><div class="meta">${esc(n.lab)} · luogo e orario in arrivo sul canale WhatsApp</div></div></div><p style="margin-top:12px"><a href="#eventi">Tutti gli eventi</a></p>`;
+ $('evList').innerHTML=EV.map(e=>`<div class="card"${e.next?' style="border-color:var(--green)"':''}><div class="ev"><div class="date"><b>${e.g}</b>${e.m}</div><div>${e.next?'<span class="tag tipo">Prossimo</span>':''}<h3 style="margin-top:4px">${esc(e.t)}</h3></div></div><div class="meta">Luogo e orario in arrivo sul canale WhatsApp</div><div>${e.te.map(k=>`<span class="tag t-${k}">${esc(e.lab)}</span>`).join('')}</div></div>`).join('');
+}
+function renderCons(){$('consList').innerHTML=CONS.map(c=>`<div class="card"><span class="meta">${esc(c.a)}</span><b>${esc(c.q)}</b><p style="margin:0"><b>La Piazza:</b> ${esc(c.r)}</p></div>`).join('')}
+function pollHTML(p,i){
+ const tot=p.v.reduce((a,b)=>a+b,0);
+ return `<div class="card"><h3>${esc(p.q)}</h3>`+(p.me===null
+  ?p.o.map((o,j)=>`<label class="opt"><input type="radio" name="p${i}" value="${j}">${esc(o)}</label>`).join('')+`<p><button data-vote="${i}">Vota</button></p>`
+  :p.o.map((o,j)=>{const pc=Math.round(p.v[j]/tot*100);return `<div class="bar"><i style="width:${pc}%"></i><span>${esc(o)} · ${pc}%${p.me===j?' (il tuo voto)':''}</span></div>`}).join('')+`<div class="meta">${tot} voti</div>`)+'</div>';
+}
+function renderCorsi(){
+ const max=Math.max(...corsi.map(c=>c.n));
+ $('corsiList').innerHTML=[...corsi].sort((a,b)=>b.n-a.n).map(c=>{const i=corsi.indexOf(c);return `<div class="card">
+  <div>${c.tema==='altro'?'<span class="tag" style="background:#6b6b6b">Altro</span>':`<span class="tag t-${c.tema}">${esc(TEMIC[c.tema])}</span>`}${c.ins?'<span class="tag tipo">C\'è chi può insegnarlo</span>':''}</div>
+  <h3>${esc(c.t)}</h3><div class="meta">Preferito: ${esc(c.q)}</div>
+  <div class="bar"><i style="width:${Math.round(c.n/max*100)}%"></i><span>${c.n} persone interessate</span></div>
+  <button class="${c.me?'ghost':''}" data-corso="${i}">${c.me?'Ti interessa · annulla':'Mi interessa'}</button></div>`}).join('');
+}
+function renderPolls(){$('polls').innerHTML=polls.map(pollHTML).join('')}
+
+const MAIL='lapiazzadelloscambioedeldono@gmail.com';
+function sendMail(title,subj,body,to=MAIL){
+ const href='mailto:'+to+'?subject='+encodeURIComponent(subj)+'&body='+encodeURIComponent(body);
+ modal(`<h2>${esc(title)}</h2><p>Si apre la tua app di posta con il messaggio già scritto${to?' per <b>'+esc(to)+'</b>':''}. Se non si apre, copia il testo e mandalo tu.</p><pre class="mail" id="mTxt">${esc(body)}</pre><p style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" href="${esc(href)}">Apri l'email</a><button class="ghost" id="mCopy">Copia il testo</button><button class="ghost" data-close>Chiudi</button></p><p class="note" id="mOk"></p>`);
+ $('mCopy').onclick=async()=>{try{await navigator.clipboard.writeText(body);$('mOk').textContent='Testo copiato.'}catch(e){$('mOk').textContent='Copia non riuscita: seleziona il testo a mano.'}};
+}
+let mine={pub:[
+ {t:'Vasetti di vetro con coperchio',tema:'ogg',tipo:'Regalo',st:'In corso',req:2},
+ {t:'Semi di basilico genovese',tema:'semi',tipo:'Scambio',st:'Concluso',req:3},
+ {t:'Il barone rampante',tema:'libri',tipo:'Regalo',st:'Concluso',req:1}],
+ ric:[
+ {t:'Talee di gerani rossi',tema:'semi',da:'Paolo',st:'In corso'},
+ {t:'Libri per bambini 3-6 anni',tema:'libri',da:'Elisa',st:'Concluso'}]};
+function renderMine(){
+ const c=(l,st)=>l.filter(x=>x.st===st).length;
+ $('kpis').innerHTML=[['Pubblicati in corso',c(mine.pub,'In corso')],['Pubblicati conclusi',c(mine.pub,'Concluso')],['Richieste in corso',c(mine.ric,'In corso')],['Richieste concluse',c(mine.ric,'Concluso')]].map(([l,n])=>`<div><b>${n}</b>${l}</div>`).join('');
+ const row=(x,k,i)=>`<div class="card"><div><span class="tag t-${x.tema}">${TEMI[x.tema]}</span> <span class="st ${x.st==='Concluso'?'st-c':'st-a'}">${x.st}</span></div><h3>${esc(x.t)}</h3><div class="meta">${k==='pub'?esc(x.tipo)+' · '+x.req+' richieste ricevute':'Annuncio di '+esc(x.da)}</div><div class="links">${x.st==='In corso'?`<button class="ghost small" data-done="${k}:${i}">Segna come concluso</button>`:''}<button class="ghost small" data-del="${k}:${i}">Elimina</button></div></div>`;
+ $('minePub').innerHTML=mine.pub.map((x,i)=>row(x,'pub',i)).join('')||'<p>Nessun annuncio.</p>';
+ $('mineRic').innerHTML=mine.ric.map((x,i)=>row(x,'ric',i)).join('')||'<p>Nessuna richiesta.</p>';
+}
+function summary(){
+ const sec=(t,l,f)=>t+'\n'+['In corso','Concluso'].map(st=>'  '+(st==='Concluso'?'Conclusi':st)+':\n'+(l.filter(x=>x.st===st).map(x=>'   - '+f(x)).join('\n')||'   nessuno')).join('\n');
+ return 'Il tuo riepilogo sulla Piazza dello scambio e del dono\n\n'+sec('ANNUNCI CHE HAI PUBBLICATO',mine.pub,x=>x.t+' ('+x.tipo+', '+x.req+' richieste)')+'\n\n'+sec('COSE CHE HAI CHIESTO',mine.ric,x=>x.t+' (da '+x.da+')');
+}
+function modal(h){$('mbox').innerHTML=h;$('modal').classList.add('on')}
+function close(){$('modal').classList.remove('on')}
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal'||e.target.dataset.close!==undefined)close()});
+addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+
+document.addEventListener('click',e=>{
+ const dl=e.target.closest('[data-del]');if(dl){const[k3,i3]=dl.dataset.del.split(':');mine[k3].splice(+i3,1);renderMine()}
+ const dn=e.target.closest('[data-done]');if(dn){const[k2,i2]=dn.dataset.done.split(':');mine[k2][+i2].st='Concluso';renderMine()}
+ const rp=e.target.closest('[data-report]');if(rp){const a=ads[+rp.dataset.report];sendMail('Segnala questo annuncio','Segnalazione annuncio: '+a.t,'Annuncio: '+a.t+'\nPubblicato da: '+a.n+' ('+a.z+')\n\nCosa non va:\n')}
+ const k=e.target.closest('[data-corso]');if(k){const c=corsi[+k.dataset.corso];c.n+=c.me?-1:1;c.me=c.me?0:1;renderCorsi()}
+ const c=e.target.closest('[data-contact]'),v=e.target.closest('[data-vote]'),g=e.target.closest('[data-go]');
+ if(c){const a=ads[+c.dataset.contact];modal(`<h2>Prima di contattare ${esc(a.n)}</h2><ul><li>Incontratevi in un luogo pubblico e frequentato, di giorno.</li><li>Puoi anche rimandare lo scambio al prossimo evento della Piazza.</li><li>Non dare l'indirizzo di casa. Avvisa qualcuno di dove vai.</li></ul><p>Il numero di telefono si condivide solo se accettate entrambi.</p><p style="display:flex;gap:10px;flex-wrap:wrap"><button id="reqC">Chiedi il contatto</button><button class="ghost" data-close>Annulla</button></p><div class="ok" id="reqOk">Nella versione vera ${esc(a.n)} riceverebbe la tua richiesta.</div>`);
+  $('reqC').onclick=()=>{$('reqOk').style.display='block';if(!mine.ric.some(x=>x.t===a.t)){mine.ric.unshift({t:a.t,tema:a.tema,da:a.n,st:'In corso'});renderMine()}}}
+ if(v){const i=+v.dataset.vote,ch=document.querySelector(`input[name=p${i}]:checked`);if(!ch)return;polls[i].v[+ch.value]++;polls[i].me=+ch.value;renderPolls()}
+ if(g)location.hash=g.dataset.go;
+});
+$('newAd').onclick=()=>{modal(`<h2>Nuovo annuncio</h2><form id="fAd">
+ <label for="aT">Titolo</label><input id="aT" required>
+ <label for="aTema">Tema</label><select id="aTema">${Object.keys(TEMI).map(k=>`<option value="${k}">${TEMI[k]}</option>`).join('')}</select>
+ <label for="aTipo">Tipo</label><select id="aTipo"><option>Regalo</option><option>Scambio</option><option>Cerco</option></select>
+ <label for="aZ">Zona</label><select id="aZ">${opts(ZONE)}</select>
+ <label for="aD">Descrizione</label><textarea id="aD" rows="3"></textarea>
+ <label for="aF">Foto</label><input id="aF" type="file" accept="image/*">
+ <p class="note">Solo gli iscritti approvati possono pubblicare. Compaiono solo il tuo nome e la zona.</p>
+ <p style="display:flex;gap:10px;flex-wrap:wrap"><button>Pubblica</button><button type="button" class="ghost" data-close>Annulla</button></p></form>`);
+ $('fAd').onsubmit=e=>{e.preventDefault();ads.unshift({t:$('aT').value,tema:$('aTema').value,tipo:$('aTipo').value,z:$('aZ').value,n:'Tu',d:$('aD').value,v:0});mine.pub.unshift({t:$('aT').value,tema:$('aTema').value,tipo:$('aTipo').value,st:'In corso',req:0});close();renderAds();renderMine()}};
+['q','fTema','fTipo','fZona'].forEach(id=>$(id).addEventListener('input',renderAds));
+$('fCorso').onsubmit=e=>{e.preventDefault();sendMail('Invia la proposta di corso','Proposta di corso: '+$('kT').value,'Corso: '+$('kT').value+'\nTema: '+$('kTema').selectedOptions[0].text+'\nQuando: '+$('kQ').value+'\nPotrei insegnarlo: '+($('kInse').checked?'sì':'no')+'\n\n'+$('kD').value)};
+$('fCons').onsubmit=e=>{e.preventDefault();sendMail('Invia il tuo consiglio','Consiglio per la Piazza: '+$('cArg').value,'Argomento: '+$('cArg').value+'\n\n'+$('cTxt').value)};
+$('fIsc').onsubmit=e=>{e.preventDefault();sendMail('Invia la richiesta di iscrizione','Richiesta di iscrizione alla Piazza','Chiedo di iscrivermi alla Piazza dello scambio e del dono.\n\nNome: '+$('iNome').value+'\nCognome: '+$('iCog').value+'\nTelefono: '+$('iTel').value+'\nEmail: '+$('iMail').value+'\nZona: '+$('iZona').value+'\n\nAccetto il Patto della Piazza e ho letto l\'informativa privacy.')};
+
+let qr;
+function drawQR(){
+ $('pTxt').textContent=$('qrTxt').value;$('pUrl').textContent=$('qrUrl').value;
+ $('qr').innerHTML='';
+ if(window.QRCode){qr=new QRCode($('qr'),{text:$('qrUrl').value||' ',width:220,height:220,colorDark:'#14532d',colorLight:'#ffffff'})}
+ else $('qr').textContent='Il QR code non si è caricato.';
+}
+['qrUrl','qrTxt'].forEach(id=>$(id).addEventListener('input',drawQR));
+
+const VIEWS=['bacheca','eventi','consigli','sondaggi','corsi','mie','privacy','qr','iscriviti'];
+function route(){
+ const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'bacheca';
+ VIEWS.forEach(x=>$(x+'page').classList.toggle('on',x===v));
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+ if(v==='qr')drawQR();
+ scrollTo(0,0);
+}
+addEventListener('hashchange',route);
+co2();renderAds();renderEv();renderCons();renderPolls();renderCorsi();renderMine();$('seeBtn').onclick=()=>sendMail('Chiedi i tuoi dati','Richiesta di accesso ai miei dati','Vorrei ricevere tutti i dati personali che La Piazza dello scambio e del dono conserva su di me.\n\nNome e cognome:\nEmail di iscrizione:');$('delBtn').onclick=()=>sendMail('Cancella iscrizione e dati','Richiesta di cancellazione','Chiedo di cancellare la mia iscrizione e tutti i miei dati personali, compresi annunci, richieste e messaggi.\n\nNome e cognome:\nEmail di iscrizione:');$('sumBtn').onclick=()=>sendMail('Il tuo riepilogo','Il mio riepilogo sulla Piazza',summary(),'');route();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
