@@ -90,7 +90,7 @@ footer h3{color:#fff}
 .card{overflow-wrap:anywhere}
 .req{border-top:2px solid var(--line);padding-top:8px;display:grid;gap:8px}
 .avv{background:light-dark(#e3f4e7,#20402b);border-radius:12px;padding:12px}.avv.no{background:var(--sun);color:#173a24}.avv .ghost{color:#173a24;border-color:#173a24}
-.ill img{width:100%;height:100%;object-fit:cover;border-radius:12px}.ill.f{height:180px}
+.ill img{width:100%;height:100%;object-fit:cover;border-radius:12px}.ill.f{display:block;height:auto;aspect-ratio:1;overflow:hidden;background:var(--bg)}.ill.f img{display:block;object-fit:contain}
 </style>
 </head>
 <body>
@@ -461,6 +461,8 @@ async function carica(u){
   }
  }finally{mostra()}
 }
+// Rilegge il profilo: La Piazza può averlo approvato, verificato o sospeso mentre la pagina era aperta
+async function caricaProfilo(){if(!me)return;const s=await F.getDoc(U(me.uid));prof=s.exists()?s.data():null}
 async function caricaAnnunci(){ads=recenti(await cerca('annunci',F.where('stato','==','In corso'),F.limit(200)));renderAds()}
 async function caricaMie(){
  if(!me)return;const id=me.uid;
@@ -470,7 +472,7 @@ async function caricaMie(){
   const s=await F.getDoc(C(r.id,r.daUid===id?r.aUid:r.daUid));if(s.exists())contatti[r.id]=s.data()}));
 }
 async function caricaUtenti(){const [u,b]=await Promise.all([cerca('utenti'),cerca('bancarelle')]);utenti=recenti(u);banchi=recenti(b).reverse()}
-const aggiorna=async()=>{await Promise.all([caricaMie(),caricaAnnunci()]);mostra()};
+const aggiorna=async()=>{await Promise.all([caricaProfilo(),caricaMie(),caricaAnnunci()]);mostra()};
 
 function mostra(){
  const nuove=mine.ricevute.filter(r=>r.stato==='In attesa').length,att=utenti.filter(u=>u.stato==='in attesa').length+banchi.filter(b=>b.stato==='In attesa'&&b.evento>=oggi()).length;
@@ -496,8 +498,9 @@ function statoHTML(){
  return h;
 }
 // Vero se la persona può pubblicare e chiedere, altrimenti spiega cosa manca
-function puo(){
+async function puo(){
  if(!F){msg('Ancora un momento','I profili non sono ancora attivi. Torna a trovarci presto.');return false}
+ if(me){await caricaProfilo();mostra()}
  if(!me||!prof){modal('<h2>Serve il profilo</h2><p>Per pubblicare un annuncio o chiedere un oggetto accedi, oppure iscriviti alla Piazza.</p><p class="links"><button data-go="iscriviti" data-close>Accedi o iscriviti</button><button class="ghost" data-close>Annulla</button></p>');return false}
  if(prof.stato!=='approvato'){msg(prof.stato==='sospeso'?'Profilo sospeso':'Iscrizione in attesa',prof.stato==='sospeso'?'Scrivi alla Piazza per saperne di più.':'La Piazza deve ancora approvare la tua iscrizione. Poi potrai pubblicare e chiedere.');return false}
  return true;
@@ -581,7 +584,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 document.addEventListener('click',e=>{
  const t=k=>{const b=e.target.closest(`[data-${k}]`);return b&&[b,b.dataset[k]]};
  let x;
- if(x=t('acc')){const r=mine.ricevute.find(r=>r.id===x[1]);chiedi('Accetti la richiesta?',`Tu e ${r.daNome} vedrete i rispettivi numeri di telefono, per mettervi d'accordo. Incontratevi in un luogo pubblico, di giorno, o al prossimo evento.`,'Accetta',async()=>{const b=F.writeBatch(db);b.set(C(r.id,me.uid),{nome:prof.nome,telefono:prof.telefono});b.update(R(r.id),{stato:'Accettata'});await b.commit();await aggiorna()})}
+ if(x=t('acc')){const r=mine.ricevute.find(r=>r.id===x[1]);chiedi('Accetti la richiesta?',`Tu e ${r.daNome} vedrete i rispettivi numeri di telefono, per mettervi d'accordo. Incontratevi in un luogo pubblico, di giorno, o al prossimo evento.`,'Accetta',async()=>{await caricaProfilo();const b=F.writeBatch(db);b.set(C(r.id,me.uid),{nome:prof.nome,telefono:prof.telefono});b.update(R(r.id),{stato:'Accettata'});await b.commit();await aggiorna()})}
  if(x=t('rif'))fai(x[0],async()=>{await F.updateDoc(R(x[1]),{stato:'Non disponibile'});await aggiorna()});
  if(x=t('fine'))fai(x[0],async()=>{await F.updateDoc(R(x[1]),{stato:'Conclusa'});await aggiorna()});
  if(x=t('done')){const id=x[1];chiedi('Scambio concluso?','L\'annuncio esce dalla bacheca e resta nel tuo riepilogo tra i conclusi.','Segna come concluso',async()=>{await caricaMie();await F.updateDoc(A(id),{stato:'Concluso'});await chiudiRich(id);await aggiorna()})}
@@ -604,15 +607,15 @@ document.addEventListener('click',e=>{
  if(x=t('conf'))fai(x[0],async()=>{await F.sendEmailVerification(me);msg('Email inviata','Apri il link che trovi nella posta, poi ricarica questa pagina.')});
  if(x=t('report')){const a=ads.find(a=>a.id===x[1]);sendMail('Segnala questo annuncio','Segnalazione annuncio: '+a.titolo,'Annuncio: '+a.titolo+'\nPubblicato da: '+a.nome+' ('+a.zona+')\n\nCosa non va:\n')}
  const k=e.target.closest('[data-corso]');if(k){const c=corsi[+k.dataset.corso];c.n+=c.me?-1:1;c.me=c.me?0:1;renderCorsi()}
- if((x=t('contact'))&&puo()){const a=ads.find(a=>a.id===x[1]);modal(`<h2>Prima di contattare ${esc(a.nome)}</h2><ul><li>Incontratevi in un luogo pubblico e frequentato, di giorno.</li><li>Puoi anche rimandare lo scambio al prossimo evento della Piazza.</li><li>Non dare l'indirizzo di casa. Avvisa qualcuno di dove vai.</li></ul><p>Se ${esc(a.nome)} accetta, vedrete i rispettivi numeri di telefono. Prima no.</p><p style="display:flex;gap:10px;flex-wrap:wrap"><button id="reqC">Chiedi il contatto</button><button class="ghost" data-close>Annulla</button></p>`);
-  $('reqC').onclick=()=>fai($('reqC'),async()=>{const id=a.id+'_'+me.uid,b=F.writeBatch(db);
+ if(x=t('contact')){const a=ads.find(a=>a.id===x[1]);fai(x[0],async()=>{if(!await puo())return;modal(`<h2>Prima di contattare ${esc(a.nome)}</h2><ul><li>Incontratevi in un luogo pubblico e frequentato, di giorno.</li><li>Puoi anche rimandare lo scambio al prossimo evento della Piazza.</li><li>Non dare l'indirizzo di casa. Avvisa qualcuno di dove vai.</li></ul><p>Se ${esc(a.nome)} accetta, vedrete i rispettivi numeri di telefono. Prima no.</p><p style="display:flex;gap:10px;flex-wrap:wrap"><button id="reqC">Chiedi il contatto</button><button class="ghost" data-close>Annulla</button></p>`);
+  $('reqC').onclick=()=>fai($('reqC'),async()=>{if(!await puo())return;const id=a.id+'_'+me.uid,b=F.writeBatch(db);
    b.set(R(id),{adId:a.id,titolo:a.titolo,tema:a.tema,daUid:me.uid,daNome:prof.nome,aUid:a.uid,aNome:a.nome,stato:'In attesa',creato:F.serverTimestamp()});b.set(C(id,me.uid),{nome:prof.nome,telefono:prof.telefono});await b.commit();await aggiorna();
-   msg('Richiesta inviata',a.nome+' la trova in Le mie attività. Quando risponde lo vedi nella tua scheda Le mie attività.')})}
+   msg('Richiesta inviata',a.nome+' la trova in Le mie attività. Quando risponde lo vedi nella tua scheda Le mie attività.')})})}
  const v=e.target.closest('[data-vote]'),g=e.target.closest('[data-go]');
  if(v){const i=+v.dataset.vote,ch=document.querySelector(`input[name=p${i}]:checked`);if(!ch)return;sendMail('Invia il tuo voto','Voto sondaggio: '+polls[i].q,'Sondaggio: '+polls[i].q+'\nIl mio voto: '+polls[i].o[+ch.value]+'\n\nNome e cognome:')}
  if(g)location.hash=g.dataset.go;
 });
-$('newAd').onclick=()=>{if(!puo())return;modal(`<h2>Nuovo annuncio</h2><form id="fAd">
+$('newAd').onclick=()=>fai($('newAd'),async()=>{if(!await puo())return;modal(`<h2>Nuovo annuncio</h2><form id="fAd">
  <label for="aT">Titolo</label><input id="aT" required maxlength="100">
  <label for="aTema">Tema</label><select id="aTema">${Object.keys(TEMI).map(k=>`<option value="${k}">${TEMI[k]}</option>`).join('')}</select>
  <label for="aTipo">Tipo</label><select id="aTipo"><option>Regalo</option><option>Scambio</option><option>Cerco</option></select>
@@ -623,7 +626,7 @@ $('newAd').onclick=()=>{if(!puo())return;modal(`<h2>Nuovo annuncio</h2><form id=
  <p style="display:flex;gap:10px;flex-wrap:wrap"><button id="aOk">Pubblica</button><button type="button" class="ghost" data-close>Annulla</button></p></form>`);
  $('aZ').value=prof.zona;
  $('fAd').onsubmit=e=>{e.preventDefault();const v={titolo:$('aT').value.trim(),tema:$('aTema').value,tipo:$('aTipo').value,zona:$('aZ').value,descr:$('aD').value.trim()},file=$('aF').files[0];if(!v.titolo)return;
-  fai($('aOk'),async()=>{const f=await foto(file);await F.setDoc(F.doc(F.collection(db,'annunci')),{...v,uid:me.uid,nome:prof.nome,verificato:prof.verificato,foto:f,stato:'In corso',creato:F.serverTimestamp()});await aggiorna();msg('Annuncio pubblicato','Lo trovi in bacheca e in Le mie attività.')})}};
+  fai($('aOk'),async()=>{const f=await foto(file);if(!await puo())return;await F.setDoc(F.doc(F.collection(db,'annunci')),{...v,uid:me.uid,nome:prof.nome,verificato:prof.verificato,foto:f,stato:'In corso',creato:F.serverTimestamp()});await aggiorna();msg('Annuncio pubblicato','Lo trovi in bacheca e in Le mie attività.')})}});
 ['q','fTema','fTipo','fZona'].forEach(id=>$(id).addEventListener('input',renderAds));
 $('fCorso').onsubmit=e=>{e.preventDefault();sendMail('Invia la proposta di corso','Proposta di corso: '+$('kT').value,'Corso: '+$('kT').value+'\nTema: '+$('kTema').selectedOptions[0].text+'\nQuando: '+$('kQ').value+'\nPotrei insegnarlo: '+($('kInse').checked?'sì':'no')+'\n\n'+$('kD').value)};
 $('fCons').onsubmit=e=>{e.preventDefault();sendMail('Invia il tuo consiglio','Consiglio per la Piazza: '+$('cArg').value,'Argomento: '+$('cArg').value+'\n\n'+$('cTxt').value)};
